@@ -12,7 +12,16 @@ from fastapi.testclient import TestClient
 
 from app.db import get_db
 from app.main import app
-from app.models import AgentStep, EvalRun, SafetyAuditLog, User
+from app.models import (
+    AgentRun,
+    AgentStep,
+    AgentTask,
+    EvalRun,
+    SafetyAuditLog,
+    ToolCall,
+    ToolReliabilitySnapshot,
+    User,
+)
 
 
 def _build_client(tmp_path: Path) -> TestClient:
@@ -21,9 +30,13 @@ def _build_client(tmp_path: Path) -> TestClient:
     TestSessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
     User.__table__.create(bind=engine, checkfirst=True)
+    AgentRun.__table__.create(bind=engine, checkfirst=True)
+    AgentTask.__table__.create(bind=engine, checkfirst=True)
     AgentStep.__table__.create(bind=engine, checkfirst=True)
     SafetyAuditLog.__table__.create(bind=engine, checkfirst=True)
     EvalRun.__table__.create(bind=engine, checkfirst=True)
+    ToolCall.__table__.create(bind=engine, checkfirst=True)
+    ToolReliabilitySnapshot.__table__.create(bind=engine, checkfirst=True)
 
     def override_get_db():
         db = TestSessionLocal()

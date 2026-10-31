@@ -383,9 +383,15 @@ def _execute_agent_run(
     created_tasks: list[AgentTaskOut] = []
     trace_id = str(uuid4())
     try:
+        graph_drafts: list[AgentStepDraft] = []
+
         def _run_graph():
             drafts_local, final_local = run_hierarchical_debate(payload.question, payload.locale, payload.rounds)
-            return {"drafts": drafts_local, "final": final_local}
+            graph_drafts.extend(drafts_local)
+            return {
+                "step_count": len(drafts_local),
+                "final": final_local,
+            }
 
         graph_result, graph_task = _execute_task_with_retries(
             db=db,
@@ -397,7 +403,7 @@ def _execute_agent_run(
             fn=_run_graph,
         )
         created_tasks.append(_to_agent_task_out(graph_task))
-        drafts: list[AgentStepDraft] = graph_result["drafts"]
+        drafts = graph_drafts
         final: dict = graph_result["final"]
 
         def _run_safety():
